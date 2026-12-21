@@ -7,6 +7,26 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | Exercise | Technique | Time | Extra space |
 | --- | --- | --- | --- |
 | [Balance tower heights](#balance-tower-heights) | Sort and scan | O(n log n) | O(n) |
+| [Next taller tower](#next-taller-tower) | Monotonic stack | O(n) | O(n) |
+
+## Next taller tower
+
+For each tower, how many positions to the right is the first **strictly taller** tower? Return zero if none exists. Keep the original order because distance matters.
+
+[Python solution](next_taller.py) · [Tests](test_next_taller.py)
+
+Run `python next_taller.py` with the built-in example.
+
+| Position | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Height | 6 | 3 | 3 | 5 | 8 | 2 |
+| Distance | 4 | 2 | 1 | 1 | 0 | 0 |
+
+Keep a stack of positions still waiting for a taller tower. At position 2, the second 3 leaves the first 3 waiting. At position 3, height 5 answers both of them. The distances are 3 − 2 = 1 and 3 − 1 = 2. Height 6 stays on the stack until height 8 arrives.
+
+The stack heights never increase from bottom to top. When a new tower arrives, every shorter waiting tower is therefore at the top of the stack or directly beneath another shorter one. Pop them all. Each popped position gets its first taller neighbor because an earlier taller tower would already have removed it.
+
+Each position enters the stack once and leaves at most once. That bounds the total work by O(n), even with a nested loop. A descending input keeps all n positions on the stack, so extra space is O(n). Empty input returns an empty list. Equal or descending heights give only zeros.
 
 ## Balance tower heights
 
