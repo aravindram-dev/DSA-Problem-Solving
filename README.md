@@ -8,6 +8,34 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | --- | --- | --- | --- |
 | [Balance tower heights](#balance-tower-heights) | Sort and scan | O(n log n) | O(n) |
 | [Next taller tower](#next-taller-tower) | Monotonic stack | O(n) | O(n) |
+| [Tallest tower in each window](#tallest-tower-in-each-window) | Monotonic deque | O(n) | O(k) |
+
+## Tallest tower in each window
+
+A camera sees **k consecutive towers** and moves one position right at a time. Return the zero-based position of the tallest tower in each view. If several tie, choose the leftmost one. Positions refer to the original row.
+
+[Python solution](window_peaks.py) · [Tests](test_window_peaks.py)
+
+Run `python window_peaks.py` with heights `[4, 7, 7, 3, 6, 8]` and `k = 3`.
+
+| Visible positions | Heights | Winning position |
+| --- | --- | --- |
+| 0–2 | 4, 7, 7 | 1 |
+| 1–3 | 7, 7, 3 | 1 |
+| 2–4 | 7, 3, 6 | 2 |
+| 3–5 | 3, 6, 8 | 5 |
+
+### Why use a deque?
+
+A deque lets us remove candidates at either end. Keep indices in increasing order with their heights in non-increasing order.
+
+1. Remove expired positions from the front.
+2. Remove strictly shorter towers from the back. The new tower is taller and stays in view longer, so those positions can never win again.
+3. Append the new position. Once the view is full, the front holds the answer.
+
+The two 7s show why the comparison is strict. Position 1 wins while both are visible. Position 2 takes over when position 1 expires. Using `<=` instead of `<` would discard the earlier tie.
+
+Each position enters once and leaves at most once, giving O(n) time and O(k) working space, excluding the output. A width of 1 returns every position. A width equal to the row length returns one winner. Empty rows and widths outside 1 through n raise `ValueError`.
 
 ## Next taller tower
 
