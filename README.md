@@ -9,6 +9,29 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | [Balance tower heights](#balance-tower-heights) | Sort and scan | O(n log n) | O(n) |
 | [Next taller tower](#next-taller-tower) | Monotonic stack | O(n) | O(n) |
 | [Tallest tower in each window](#tallest-tower-in-each-window) | Monotonic deque | O(n) | O(k) |
+| [Sort arriving crates](#sort-arriving-crates) | Sorting and greedy partitioning | O(n log n) | O(n) |
+
+## Sort arriving crates
+
+Crates with distinct integer labels arrive in a known order. Each new crate can go at either end of any lane, like a double-ended queue (deque). Crates stay put once placed. How few lanes can you use if joining the finished lanes end to end must produce increasing labels?
+
+[Python solution](crate_lanes.py) · [Tests](test_crate_lanes.py)
+
+Run `python crate_lanes.py`. For arrivals `[40, 10, 60, 30, 20, 50]`, the answer is **3**.
+
+| Label in sorted order | 10 | 20 | 30 | 40 | 50 | 60 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Arrival index | 1 | 4 | 3 | 0 | 5 | 2 |
+
+Each lane must contain a contiguous slice of the sorted labels. Look at the first three labels. Crate 20 arrives after both 10 and 30, so it would need to slide between them. That is impossible in one lane. Cut before 30. The remaining indices `3, 0, 5, 2` also contain a peak, so cut again before 60. One arrangement is `[10, 20]`, `[30, 40, 50]`, `[60]`.
+
+### Why the greedy cut works
+
+In a single lane, the earliest arrival anchors the middle. Smaller labels must arrive in descending order and go to the front. Larger labels must arrive in ascending order and go to the back. So when read by increasing label, arrival indices can fall and then rise, but can never rise and then fall. Either side may be empty.
+
+At the first rise followed by a fall, close the lane just before the falling entry. This takes the longest valid prefix. Any shorter first lane can be extended to this point by trimming or removing later lanes. A slice of a valid lane remains valid, so this cannot increase the number of lanes. Repeat on the remainder.
+
+Sorting indices takes O(n log n) time and O(n) space. The scan takes O(n) time. Empty input needs zero lanes. A single crate or an already sorted row needs one. Duplicate labels raise `ValueError`.
 
 ## Tallest tower in each window
 
