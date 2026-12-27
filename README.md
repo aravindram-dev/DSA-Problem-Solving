@@ -10,6 +10,27 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | [Next taller tower](#next-taller-tower) | Monotonic stack | O(n) | O(n) |
 | [Tallest tower in each window](#tallest-tower-in-each-window) | Monotonic deque | O(n) | O(k) |
 | [Sort arriving crates](#sort-arriving-crates) | Sorting and greedy partitioning | O(n log n) | O(n) |
+| [Longest balanced shipment](#longest-balanced-shipment) | Prefix sums and a hash map | O(n) average | O(n) |
+
+## Longest balanced shipment
+
+A warehouse records incoming crates as positive numbers and outgoing crates as negative numbers. Find the longest consecutive stretch that leaves stock unchanged. Return its start and exclusive stop so the caller can slice the log. Break ties by choosing the earliest start. Return `None` if no nonempty stretch balances.
+
+[Python solution](balanced_shipment.py) · [Tests](test_balanced_shipment.py)
+
+Run `python balanced_shipment.py` for the log `[4, 2, -2, 3, -3, 1]`.
+
+| Entries processed | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Running total | 0 | 4 | 6 | 4 | 7 | 4 | 5 |
+
+The total is 4 after one, three and five entries. From the first occurrence to the last, the net change is 4 − 4 = 0. The answer is `(1, 5)`, covering `[2, -2, 3, -3]`.
+
+### Why keep the first occurrence?
+
+For any stop, subtract the running total at the start to get the net change. Equal totals give zero. The earliest matching start gives the longest stretch ending at that stop. Overwriting position 1 with position 3 would lose the four-entry answer. Start with total zero at position zero to cover stretches beginning at the first entry.
+
+The scan visits stops in increasing order. Updating only for a strictly longer stretch preserves the earliest start on ties. An empty log returns `None`, while `[0]` returns `(0, 1)`. The dictionary stores at most n + 1 totals, giving O(n) extra space and O(n) average time.
 
 ## Sort arriving crates
 
