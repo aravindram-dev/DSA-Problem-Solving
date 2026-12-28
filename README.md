@@ -11,6 +11,28 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | [Tallest tower in each window](#tallest-tower-in-each-window) | Monotonic deque | O(n) | O(k) |
 | [Sort arriving crates](#sort-arriving-crates) | Sorting and greedy partitioning | O(n log n) | O(n) |
 | [Longest balanced shipment](#longest-balanced-shipment) | Prefix sums and a hash map | O(n) average | O(n) |
+| [Minimum truck capacity](#minimum-truck-capacity) | Binary search and greedy packing | O(n log(S + 1)) | O(1) |
+
+## Minimum truck capacity
+
+A truck collects crates in queue order. Each trip takes a consecutive group of whole crates. What is the smallest capacity that clears the queue in at most the allowed number of trips?
+
+[Python solution](truck_capacity.py) · [Tests](test_truck_capacity.py)
+
+Run `python truck_capacity.py` for weights `[4, 3, 5, 2, 2]` and two trips. The total is 16, so the truck must carry at least 8. The order forces a slightly higher capacity.
+
+| Capacity | Greedy loads | Trips |
+| --- | --- | --- |
+| 8 | `[4, 3]` then `[5, 2]` then `[2]` | 3 |
+| 9 | `[4, 3]` then `[5, 2, 2]` | 2 |
+
+### Why search capacities?
+
+At a fixed capacity, fill each trip until the next crate would overflow. This takes the longest possible first group. Moving extra crates from later trips into that group can only lighten those later trips. Repeating the argument on the remaining queue shows that greedy packing uses the fewest trips.
+
+Every plan that works at 9 also works at any larger capacity. Binary search keeps the smallest feasible capacity between two bounds. Start at the larger of the heaviest crate and the rounded-up average load, with the total weight as the upper bound. A failed trial rules out every smaller capacity too. A successful trial remains a candidate.
+
+For n crates with total weight S, each trial takes O(n) time and the search takes O(n log(S + 1)) time overall with O(1) extra space. An empty queue needs zero capacity. One trip needs the entire total. With at least one trip per crate, the heaviest crate sets the answer. Nonpositive weights or trip limits raise `ValueError`.
 
 ## Longest balanced shipment
 
