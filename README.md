@@ -12,6 +12,31 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | [Sort arriving crates](#sort-arriving-crates) | Sorting and greedy partitioning | O(n log n) | O(n) |
 | [Longest balanced shipment](#longest-balanced-shipment) | Prefix sums and a hash map | O(n) average | O(n) |
 | [Minimum truck capacity](#minimum-truck-capacity) | Binary search and greedy packing | O(n log(S + 1)) | O(1) |
+| [Nearest loading dock](#nearest-loading-dock) | Multi-source breadth-first search | O(R × C) | O(R × C) |
+
+## Nearest loading dock
+
+A warehouse worker can move one square up, down, left or right per step. Given a rectangular map with docks (`D`), open aisles (`.`) and walls (`#`), find the fewest steps from every aisle to any dock.
+
+[Python solution](dock_distances.py) · [Tests](test_dock_distances.py)
+
+Run `python dock_distances.py` to see the distance map.
+
+| Warehouse row | Distances |
+| --- | --- |
+| `D#..` | `[0, None, 3, 4]` |
+| `.#.#` | `[1, None, 2, None]` |
+| `...D` | `[2, 2, 1, 0]` |
+
+The top-right aisle is directly above a dock, but a wall blocks the way. Walk left, down twice and right to reach that dock in four steps.
+
+### Why start from every dock?
+
+Moving through an aisle works in either direction. Put every dock in one queue at distance zero. Breadth-first search processes all cells at distance one before distance two, and so on. The first visit therefore gives the shortest distance from any dock. Mark each cell when it enters the queue so equally close docks cannot enqueue it twice.
+
+Walls and unreachable aisles both return `None`. Without docks, every entry is `None`. An empty map returns `[]`. Uneven rows and unknown symbols raise `ValueError`.
+
+For R rows and C columns of positive width, scanning the grid and checking at most four neighbors per visited cell takes O(R × C) time. The queue can hold O(R × C) cells. The tests compare all 729 possible two-by-three maps against an independent method that repeatedly improves distances along neighboring pairs.
 
 ## Minimum truck capacity
 
