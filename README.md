@@ -13,6 +13,29 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | [Longest balanced shipment](#longest-balanced-shipment) | Prefix sums and a hash map | O(n) average | O(n) |
 | [Minimum truck capacity](#minimum-truck-capacity) | Binary search and greedy packing | O(n log(S + 1)) | O(1) |
 | [Nearest loading dock](#nearest-loading-dock) | Multi-source breadth-first search | O(R × C) | O(R × C) |
+| [Balanced inspection batches](#balanced-inspection-batches) | Hash grouping and round-robin distribution | O(n) average | O(n) |
+
+## Balanced inspection batches
+
+An inspector can check only one crate of each label per batch. Use the fewest batches possible and keep their sizes within one crate of each other. Crates may be reordered. Return zero-based indices so two crates with the same label remain distinguishable.
+
+[Python solution](inspection_batches.py) · [Tests](test_inspection_batches.py)
+
+Run `python inspection_batches.py` for labels `[8, 2, 8, 5, 2, 8, 7]`. Label 8 appears three times, so even the best plan needs at least three batches.
+
+| Batch | Crate indices | Labels |
+| --- | --- | --- |
+| 1 | 0, 1, 6 | 8, 2, 7 |
+| 2 | 2, 4 | 8, 2 |
+| 3 | 5, 3 | 8, 5 |
+
+### Why keep the cursor moving?
+
+Group indices by label in order of first appearance. Create as many batches as the largest group has crates. Deal the indices around the batches in a circle, finishing one group before starting the next.
+
+No group lasts longer than one lap, so no batch receives the same label twice. This reaches the lower bound. After dealing the two crates labeled 2 to batches 1 and 2, continue with batch 3 for label 5. Restarting at batch 1 for every new label would pile the singletons into that batch. With continuous rotation, each full lap adds one crate to every batch and the final partial lap adds at most one more.
+
+Empty input gives `[]`. All distinct labels fit in one batch. Identical labels need a batch per crate. Grouping and dealing n indices take O(n) average time with dictionary lookups and O(n) extra space.
 
 ## Nearest loading dock
 
