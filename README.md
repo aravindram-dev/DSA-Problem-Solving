@@ -14,6 +14,31 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | [Minimum truck capacity](#minimum-truck-capacity) | Binary search and greedy packing | O(n log(S + 1)) | O(1) |
 | [Nearest loading dock](#nearest-loading-dock) | Multi-source breadth-first search | O(R × C) | O(R × C) |
 | [Balanced inspection batches](#balanced-inspection-batches) | Hash grouping and round-robin distribution | O(n) average | O(n) |
+| [Repair shifts](#repair-shifts) | Dynamic programming | O(n) | O(1) |
+
+## Repair shifts
+
+A warehouse crew can repair equipment during any shift, but must leave at least one shift between repairs. Each number gives the net minutes of production recovered by a repair. A negative number means the repair costs more time than it saves. What is the most time the crew can recover?
+
+[Python solution](repair_shifts.py) · [Tests](test_repair_shifts.py)
+
+Run `python repair_shifts.py` for gains `[6, 10, 6, -2, 5]`. Picking the largest gain first blocks both neighboring sixes. Instead, choose shifts 1, 3 and 5 to recover **17 minutes**.
+
+| Shift | Gain | Skip this shift | Take this shift | Best so far |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 6 | 0 | 6 | 6 |
+| 2 | 10 | 6 | 10 | 10 |
+| 3 | 6 | 10 | 12 | 12 |
+| 4 | −2 | 12 | 8 | 12 |
+| 5 | 5 | 12 | 17 | 17 |
+
+### Why two running totals suffice
+
+Every valid plan either skips the current shift or takes it. Skipping preserves the best total through the previous shift. Taking it adds the current gain to the best total from two shifts back, leaving the required gap. The larger of these two totals is optimal because the cases cover every valid plan.
+
+Start both totals at zero because the crew can skip every repair. Empty input and all-negative gains therefore return zero. Adjacent equal gains count only once when they are the only two shifts.
+
+The function reads n gains once in O(n) time and uses O(1) extra space. The tests check all 21,845 sequences of length zero through seven over `[-2, 0, 3, 5]` by enumerating subsets independently.
 
 ## Balanced inspection batches
 
