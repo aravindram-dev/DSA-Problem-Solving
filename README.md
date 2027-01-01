@@ -15,6 +15,32 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | [Nearest loading dock](#nearest-loading-dock) | Multi-source breadth-first search | O(R × C) | O(R × C) |
 | [Balanced inspection batches](#balanced-inspection-batches) | Hash grouping and round-robin distribution | O(n) average | O(n) |
 | [Repair shifts](#repair-shifts) | Dynamic programming | O(n) | O(1) |
+| [Loading dock schedule](#loading-dock-schedule) | Greedy scheduling with a min-heap | O(n log n) | O(n) |
+
+## Loading dock schedule
+
+Assign each truck a dock for its entire booking using the fewest docks possible. A booking `(start, end)` releases its dock exactly at `end`. Return one dock ID per truck in the original input order.
+
+[Python solution](dock_schedule.py) · [Tests](test_dock_schedule.py)
+
+Run `python dock_schedule.py` with the built-in example `[(6, 9), (1, 5), (3, 6), (5, 8)]`. The trucks arrive in a different order from the input.
+
+| Input index | Booking | Dock | Decision |
+| --- | --- | --- | --- |
+| 1 | (1, 5) | 0 | Open the first dock. |
+| 2 | (3, 6) | 1 | Dock 0 is still busy. |
+| 3 | (5, 8) | 0 | Dock 0 just became free. |
+| 0 | (6, 9) | 1 | Dock 1 just became free. |
+
+The result is `[1, 0, 1, 0]`. At time 3 both of the first two arrivals need service, so one dock cannot suffice.
+
+### Why is the earliest release enough?
+
+Process trucks by start time. A min-heap keeps the earliest release at the top. If that dock is free, reuse it and replace its release time. If even that dock is busy, every existing dock has a truck present at this arrival. Opening another dock is unavoidable. This proves the final count is minimal.
+
+An empty schedule returns `[]`. Identical bookings need separate docks. Zero-length and reversed bookings raise `ValueError`. Equal start times follow input order, and equal release times favor the smaller dock ID.
+
+Sorting n indices and updating the heap once per truck take O(n log n) time. The sorted indices use O(n) space and the heap holds one entry per dock. The tests independently check for collisions and compare the dock count with peak occupancy.
 
 ## Repair shifts
 
