@@ -16,6 +16,31 @@ Python practice for understanding how an algorithm works, why it is correct and 
 | [Balanced inspection batches](#balanced-inspection-batches) | Hash grouping and round-robin distribution | O(n) average | O(n) |
 | [Repair shifts](#repair-shifts) | Dynamic programming | O(n) | O(1) |
 | [Loading dock schedule](#loading-dock-schedule) | Greedy scheduling with a min-heap | O(n log n) | O(n) |
+| [Shortest picking span](#shortest-picking-span) | Sliding window and frequency counts | O(n + m) average | O(k) |
+
+## Shortest picking span
+
+Each shelf holds one item. Find the shortest consecutive stretch of shelves that fills an order, including repeated items. Return the earliest start and exclusive stop so the result works as a Python slice.
+
+[Python solution](picking_span.py) · [Tests](test_picking_span.py)
+
+Run `python picking_span.py` for shelves `AXBCAAB` and order `AAB`. You need two copies of A and one B in any order.
+
+| Slice | Items | What happens |
+| --- | --- | --- |
+| `[0:5]` | AXBCA | The first complete window contains five items. |
+| `[2:6]` | BCAA | The A at index 5 lets us drop the first A and skip X. |
+| `[4:7]` | AAB | Three items fill the order, so the answer is `(4, 7)`. |
+
+### How do we know when to shrink?
+
+Keep a count for each requested label. A positive count means more units are needed, zero means exactly enough, and a negative count means there are extras. Track the total number of missing units separately. Removing an extra A leaves the order complete. Removing a required A makes the missing total positive.
+
+Expand the right edge until the order is complete. Record the window and move the left edge forward until an item is missing. A discarded start already produced a valid window, and extending it later could only make it longer. Updating the answer only for strictly shorter windows preserves the earliest tie.
+
+An empty order returns `(0, 0)`. Insufficient stock returns `None`. For shelves `AAABAA` and order `AAB`, several windows tie at length three, so the earliest result is `(1, 4)`.
+
+Both edges move forward at most n times for n shelves. Counting m requested units and scanning the shelves takes O(n + m) average time. Storing only the k distinct requested labels takes O(k) extra space.
 
 ## Loading dock schedule
 
